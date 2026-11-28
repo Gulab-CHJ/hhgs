@@ -476,7 +476,6 @@ router.get(
 // ======================================
 // PWA INSTALL EVENT
 // ======================================
-
 router.post(
     "/install",
     async (req, res) => {
@@ -484,15 +483,10 @@ router.post(
         try {
 
             if (!req.sessionID) {
-
                 return res.status(401).json({
-
                     success: false,
-
                     message: "Session unavailable"
-
                 });
-
             }
 
             const secret =
@@ -500,73 +494,56 @@ router.post(
                 process.env.SESSION_SECRET;
 
             if (!secret) {
-
                 return res.status(500).json({
-
                     success: false,
-
                     message: "Analytics secret missing"
-
                 });
-
             }
 
-            const visitorHash =
-                crypto
-                    .createHmac(
-                        "sha256",
-                        secret
-                    )
-                    .update(req.sessionID)
-                    .digest("hex");
+            const visitorHash = crypto
+                .createHmac("sha256", secret)
+                .update(req.sessionID)
+                .digest("hex");
 
             // Avoid duplicate install event
-            // from the same session on the same day
+            const todayStart = istDayStart();
 
-            const todayStart =
-                istDayStart();
-
-            const alreadyInstalled =
-                await Analytics.findOne({
-
-                    eventType: "install",
-
-                    visitorHash,
-
-                    createdAt: {
-                        $gte: todayStart
-                    }
-
-                });
+            const alreadyInstalled = await Analytics.findOne({
+                eventType: "install",
+                visitorHash,
+                createdAt: {
+                    $gte: todayStart
+                }
+            });
 
             if (alreadyInstalled) {
-
                 return res.json({
-
                     success: true,
-
                     duplicate: true
-
                 });
-
             }
 
+            // Detect device
+            const ua = req.headers["user-agent"] || "";
+
+            let device = "Desktop";
+
+            if (/ipad|tablet/i.test(ua)) {
+                device = "Tablet";
+            } else if (/mobile|android|iphone/i.test(ua)) {
+                device = "Mobile";
+            }
+
+            // Save install event
             await Analytics.create({
-
                 eventType: "install",
-
                 visitorHash,
-
                 path: "/",
-
-                device: "Unknown"
-
+                device
             });
 
             return res.json({
-
                 success: true
-
             });
 
         } catch (error) {
@@ -577,9 +554,7 @@ router.post(
             );
 
             return res.status(500).json({
-
                 success: false
-
             });
 
         }
