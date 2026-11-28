@@ -4189,5 +4189,110 @@ if (state.manualLocation) {
 
   }
 
+
+
+
+
+// ======================================
+// HHGS LIVE VISITOR HEARTBEAT
+// Website + Installed PWA
+// ======================================
+
+(() => {
+    "use strict";
+
+    const VISITOR_KEY = "hhgs_analytics_visitor_v1";
+    const HEARTBEAT_INTERVAL = 30 * 1000;
+
+    function getVisitorId() {
+        try {
+            let visitorId = localStorage.getItem(VISITOR_KEY);
+
+            if (
+                !visitorId ||
+                !/^[a-f0-9-]{36}$/i.test(visitorId)
+            ) {
+                visitorId = crypto.randomUUID();
+                localStorage.setItem(VISITOR_KEY, visitorId);
+            }
+
+            return visitorId;
+        } catch (error) {
+            console.error("Visitor ID Error:", error);
+            return null;
+        }
+    }
+
+    const visitorId = getVisitorId();
+
+    if (!visitorId) return;
+
+    let heartbeatRunning = false;
+
+    async function sendHeartbeat() {
+        if (
+            document.visibilityState !== "visible" ||
+            heartbeatRunning
+        ) {
+            return;
+        }
+
+        heartbeatRunning = true;
+
+        try {
+            await fetch("/analytics/heartbeat", {
+                method: "POST",
+                credentials: "same-origin",
+                cache: "no-store",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    visitorId,
+                    path: location.pathname
+                })
+            });
+
+        } catch (error) {
+            console.warn(
+                "HHGS Heartbeat Error:",
+                error.message
+            );
+
+        } finally {
+            heartbeatRunning = false;
+        }
+    }
+
+    // First heartbeat immediately
+    sendHeartbeat();
+
+    // Repeat every 30 seconds
+    const heartbeatTimer = setInterval(
+        sendHeartbeat,
+        HEARTBEAT_INTERVAL
+    );
+
+    // When customer returns to the page
+    document.addEventListener(
+        "visibilitychange",
+        () => {
+            if (document.visibilityState === "visible") {
+                sendHeartbeat();
+            }
+        }
+    );
+
+    // Clean up when page is being closed
+    window.addEventListener("pagehide", () => {
+        clearInterval(heartbeatTimer);
+    });
+
+    console.log("HHGS Live Visitor Tracking Active");
+
+})();
+
+
 })();
 
