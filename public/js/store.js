@@ -4077,11 +4077,41 @@ if (state.manualLocation) {
     showInstallPopup();
   });
 
-  window.addEventListener("appinstalled", () => {
-    deferredPrompt = null;
-    document.getElementById("hhgsMarketInstall")?.remove();
-    localStorage.removeItem(STORAGE_KEY);
-  });
+  // window.addEventListener("appinstalled", () => {
+  //   deferredPrompt = null;
+  //   document.getElementById("hhgsMarketInstall")?.remove();
+  //   localStorage.removeItem(STORAGE_KEY);
+  // });
+
+
+  window.addEventListener("appinstalled", async () => {
+  console.log("✅ HHGS APP INSTALLED");
+
+  deferredPrompt = null;
+
+  document.getElementById("hhgsMarketInstall")?.remove();
+
+  localStorage.removeItem(STORAGE_KEY);
+
+  try {
+    const response = await fetch("/analytics/install", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({})
+    });
+
+    const result = await response.json();
+
+    console.log("HHGS Install Analytics:", result);
+
+  } catch (error) {
+    console.error("Install Analytics Error:", error);
+  }
+});
 
   
   // =====================================
