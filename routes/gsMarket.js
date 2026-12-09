@@ -534,74 +534,113 @@ async function getJSON(url, options={}) {
 }
 
 async function refresh() {
- try {
-   shop = await getJSON("/gs-market/api/shop-status");
-   $("status").textContent = shop.isOpen ? "🟢 SHOP OPEN" : "🔴 SHOP CLOSED";
-   $("status").style.background = shop.isOpen ? "#dcfce7" : "#fee2e2";
-   $("delivery").textContent = "Delivery radius: " + shop.deliveryRadiusKm +
-     " KM | Delivery charge: ₹" + shop.deliveryCharge;
+  try {
+    shop = await getJSON("/gs-market/api/shop-status");
 
-   const d = await getJSON("/gs-market/api/services");
-   products = d.services;
+    $("status").textContent = shop.isOpen
+      ? "🟢 SHOP OPEN"
+      : "🔴 SHOP CLOSED";
 
-   $("products").innerHTML = products.map(p => \`
-    <div class="product">
-      <b>\${esc(p.name)}</b> — ₹\${p.price}
-      <p>\${esc(p.description)}</p>
-      \${shop.isOpen ? \`<label>Quantity
-        <input type="number" min="0" max="50" value="0" id="q-\${p._id}">
-      </label>\` : ""}
-    </div>\`).join("") || "No products currently available.";
+    $("status").style.background = shop.isOpen
+      ? "#dcfce7"
+      : "#fee2e2";
 
-   $("placeOrder").disabled = !shop.isOpen || products.length === 0;
- } catch (error) {
-   $("status").textContent = "SHOP STATUS UNAVAILABLE";
-   $("placeOrder").disabled = true;
-   $("products").textContent = "Shop information is temporarily unavailable.";
- }
+    $("delivery").textContent =
+      "Delivery radius: " + shop.deliveryRadiusKm +
+      " KM | Delivery charge: ₹" + shop.deliveryCharge;
+
+    const d = await getJSON("/gs-market/api/services");
+
+    products = d.services;
+
+    $("products").innerHTML = products.map(p => {
+  return (
+    '<div class="product" style="opacity:1;filter:none;">' +
+      '<b>' + esc(p.name) + '</b> — ₹' + p.price +
+      '<p>' + esc(p.description) + '</p>' +
+
+      '<label>Quantity' +
+        '<input type="number" min="0" max="50" value="0" ' +
+        'id="q-' + p._id + '" ' +
+        (shop.isOpen ? '' : 'disabled') +
+        '>' +
+      '</label>' +
+
+      '<button type="button" ' +
+        (shop.isOpen ? '' : 'disabled') +
+        ' onclick="document.getElementById(\'q-' + p._id + '\').focus()">' +
+        (shop.isOpen ? 'ADD TO CART' : 'SHOP CLOSED') +
+      '</button>' +
+    '</div>'
+  );
+}).join("") || "No products currently available.";
+
+    $("placeOrder").disabled =
+      !shop.isOpen || products.length === 0;
+
+    $("placeOrder").textContent =
+      shop.isOpen ? "PLACE ORDER" : "SHOP CLOSED";
+
+  } catch (error) {
+    $("status").textContent = "SHOP STATUS UNAVAILABLE";
+    $("placeOrder").disabled = true;
+
+    $("products").textContent =
+      "Shop information is temporarily unavailable.";
+  }
 }
 
+
+// =====================================
+// PLACE ORDER
+// =====================================
+
 $("orderForm").onsubmit = async event => {
- event.preventDefault();
+  event.preventDefault();
 
- if (!shop || !shop.isOpen) {
-   $("message").textContent = "Shop is closed. Please try again later.";
-   $("placeOrder").disabled = true;
-   return;
- }
+  if (!shop || !shop.isOpen) {
+    $("message").textContent =
+      "Shop is closed. Please try again later.";
 
- const items = products.map(p => ({
-   serviceId:p._id,
-   quantity:Number($("q-" + p._id)?.value || 0)
- })).filter(i => i.quantity > 0);
+    $("placeOrder").disabled = true;
+    return;
+  }
 
- if (!items.length) {
-   alert("Please select at least one product.");
-   return;
- }
+  const items = products.map(p => ({
+    serviceId: p._id,
+    quantity: Number($("q-" + p._id)?.value || 0)
+  })).filter(i => i.quantity > 0);
 
- $("placeOrder").disabled = true;
+  if (!items.length) {
+    alert("Please select at least one product.");
+    return;
+  }
 
- try {
-   const result = await getJSON("/gs-market/api/orders", {
-     method:"POST",
-     body:JSON.stringify({
-       customerName:$("name").value.trim(),
-       phone:$("phone").value.trim(),
-       address:$("address").value.trim(),
-       items
-     })
-   });
+  $("placeOrder").disabled = true;
 
-   $("message").textContent =
-     "Order placed: " + result.order.orderNumber +
-     ". Total: ₹" + result.order.total;
-   $("orderForm").reset();
- } catch(error) {
-   $("message").textContent = error.message;
- } finally {
-   await refresh();
- }
+  try {
+    const result = await getJSON("/gs-market/api/orders", {
+      method: "POST",
+      body: JSON.stringify({
+        customerName: $("name").value.trim(),
+        phone: $("phone").value.trim(),
+        address: $("address").value.trim(),
+        items
+      })
+    });
+
+    $("message").textContent =
+      "Order placed: " + result.order.orderNumber +
+      ". Total: ₹" + result.order.total;
+
+    $("orderForm").reset();
+
+  } catch (error) {
+    $("message").textContent = error.message;
+
+  } finally {
+    await refresh();
+  }
 };
 
 refresh();
