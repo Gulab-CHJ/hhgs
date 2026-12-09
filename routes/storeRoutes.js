@@ -155,11 +155,43 @@ router.get("/api/shop-status", async (req, res) => {
 // PRODUCTS API
 // =====================================
 
+// router.get("/api/products", async (req, res) => {
+//   try {
+//     const products = await Product.find({
+//       active: true,
+//       stock: { $gt: 0 }
+//     })
+//       .select("name category brand price mrp stock image description")
+//       .sort({ createdAt: -1 })
+//       .lean();
+
+//     return res.json({
+//       success: true,
+//       products
+//     });
+
+//   } catch (error) {
+//     console.error("Store products error:", error);
+
+//     return res.status(500).json({
+//       success: false,
+//       message: "Products load नहीं हो सके।"
+//     });
+//   }
+// });
+
+
+
+
+// =====================================
+// PRODUCTS API - SHOW ALL ACTIVE PRODUCTS
+// INCLUDING OUT OF STOCK
+// =====================================
+
 router.get("/api/products", async (req, res) => {
   try {
     const products = await Product.find({
-      active: true,
-      stock: { $gt: 0 }
+      active: true
     })
       .select("name category brand price mrp stock image description")
       .sort({ createdAt: -1 })
@@ -179,6 +211,7 @@ router.get("/api/products", async (req, res) => {
     });
   }
 });
+
 
 
 // =====================================
