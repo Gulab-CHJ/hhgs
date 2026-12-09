@@ -2496,6 +2496,55 @@ longitude: data.shopLongitude != null &&
     document.head.appendChild(style);
   }
 
+
+
+
+  function addComingSoonStyles() {
+  if ($("comingSoonStyles")) return;
+
+  const style = document.createElement("style");
+  style.id = "comingSoonStyles";
+
+  style.textContent = `
+    .coming-soon-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 5;
+      padding: 7px 11px;
+      border-radius: 7px;
+      background: #f59e0b;
+      color: #111827;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .6px;
+      box-shadow: 0 3px 10px rgba(0,0,0,.15);
+    }
+
+    .product-media {
+      position: relative;
+    }
+
+    .coming-soon-button {
+      background: #e5e7eb !important;
+      color: #6b7280 !important;
+      cursor: not-allowed !important;
+      opacity: 1 !important;
+      font-size: 11px !important;
+    }
+
+    .stock-unavailable {
+      color: #d97706 !important;
+      font-weight: 800;
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+
+
+
   // =====================================
   // CATEGORIES
   // =====================================
@@ -2586,123 +2635,250 @@ longitude: data.shopLongitude != null &&
   // RENDER PRODUCTS
   // =====================================
 
-  function renderProducts() {
-    const grid = $("productGrid");
-    const message = $("storeMessage");
+  // function renderProducts() {
+  //   const grid = $("productGrid");
+  //   const message = $("storeMessage");
 
-    if (!grid) return;
+  //   if (!grid) return;
 
-    const filtered = visibleProducts();
+  //   const filtered = visibleProducts();
 
-    if (!filtered.length) {
-      grid.innerHTML = "";
+  //   if (!filtered.length) {
+  //     grid.innerHTML = "";
 
-      if (message) {
-        message.textContent = state.products.length
-          ? "कोई matching product नहीं मिला।"
-          : "अभी कोई product उपलब्ध नहीं है।";
-      }
+  //     if (message) {
+  //       message.textContent = state.products.length
+  //         ? "कोई matching product नहीं मिला।"
+  //         : "अभी कोई product उपलब्ध नहीं है।";
+  //     }
 
-      return;
-    }
+  //     return;
+  //   }
+
+  //   if (message) {
+  //     message.textContent =
+  //       `${filtered.length} products उपलब्ध हैं।`;
+  //   }
+
+  //   grid.innerHTML = filtered.map(product => {
+  //     const id = productId(product);
+  //     const name = productName(product);
+  //     const price = productPrice(product);
+  //     const mrp = oldPrice(product);
+  //     const image = productImage(product);
+  //     const stock = productStock(product);
+
+  //     const rating = Number(
+  //       product.rating ||
+  //       product.averageRating ||
+  //       0
+  //     );
+
+  //     const discount = mrp > price && mrp > 0
+  //       ? Math.round((1 - price / mrp) * 100)
+  //       : 0;
+
+  //     const inStock = stock > 0;
+
+  //     return `
+  //       <article class="product-card"
+  //         data-product-card="${escapeHTML(id)}">
+
+  //         <div class="product-media">
+  //           ${
+  //             discount > 0
+  //               ? `<span class="discount-badge">${discount}% OFF</span>`
+  //               : ""
+  //           }
+
+  //           ${
+  //             image
+  //               ? `
+  //                 <img
+  //                   class="product-card-image"
+  //                   src="${escapeHTML(image)}"
+  //                   alt="${escapeHTML(name)}"
+  //                   loading="lazy"
+  //                   onerror="this.style.display='none'">
+  //               `
+  //               : `<div class="product-placeholder">🛍️</div>`
+  //           }
+  //         </div>
+
+  //         <div class="product-card-body">
+  //           <div class="product-meta">
+  //             <span>${escapeHTML(productCategory(product))}</span>
+  //             ${
+  //               rating > 0
+  //                 ? `<span class="product-rating">★ ${rating.toFixed(1)}</span>`
+  //                 : ""
+  //             }
+  //           </div>
+
+  //           <h3>${escapeHTML(name)}</h3>
+
+  //           ${
+  //             product.description
+  //               ? `<p class="product-description">
+  //                   ${escapeHTML(product.description)}
+  //                 </p>`
+  //               : ""
+  //           }
+
+  //           <div class="product-card-bottom">
+  //             <div>
+  //               <div class="product-price">${money(price)}</div>
+  //               ${
+  //                 mrp > price
+  //                   ? `<span class="product-old-price">${money(mrp)}</span>`
+  //                   : ""
+  //               }
+  //             </div>
+
+  //             <button
+  //               class="add-to-cart"
+  //               type="button"
+  //               data-add-product="${escapeHTML(id)}"
+  //               ${!id || !inStock ? "disabled" : ""}>
+  //               ${!inStock ? "Out of Stock" : "🛒 Add"}
+  //             </button>
+  //           </div>
+
+  //           <div class="product-stock">
+  //             ${inStock ? "● In Stock" : "● Out of Stock"}
+  //           </div>
+  //         </div>
+  //       </article>
+  //     `;
+  //   }).join("");
+  // }
+
+function renderProducts() {
+  const grid = $("productGrid");
+  const message = $("storeMessage");
+
+  if (!grid) return;
+
+  const filtered = visibleProducts();
+
+  if (!filtered.length) {
+    grid.innerHTML = "";
 
     if (message) {
-      message.textContent =
-        `${filtered.length} products उपलब्ध हैं।`;
+      message.textContent = state.products.length
+        ? "कोई matching product नहीं मिला।"
+        : "अभी कोई product उपलब्ध नहीं है।";
     }
 
-    grid.innerHTML = filtered.map(product => {
-      const id = productId(product);
-      const name = productName(product);
-      const price = productPrice(product);
-      const mrp = oldPrice(product);
-      const image = productImage(product);
-      const stock = productStock(product);
+    return;
+  }
 
-      const rating = Number(
-        product.rating ||
-        product.averageRating ||
-        0
-      );
+  if (message) {
+    message.textContent = `${filtered.length} products उपलब्ध हैं।`;
+  }
 
-      const discount = mrp > price && mrp > 0
-        ? Math.round((1 - price / mrp) * 100)
-        : 0;
+  grid.innerHTML = filtered.map(product => {
+    const id = productId(product);
+    const name = productName(product);
+    const price = productPrice(product);
+    const mrp = oldPrice(product);
+    const image = productImage(product);
+    const stock = productStock(product);
 
-      const inStock = stock > 0;
+    const rating = Number(
+      product.rating || product.averageRating || 0
+    );
 
-      return `
-        <article class="product-card"
-          data-product-card="${escapeHTML(id)}">
+    const discount = mrp > price && mrp > 0
+      ? Math.round((1 - price / mrp) * 100)
+      : 0;
 
-          <div class="product-media">
-            ${
-              discount > 0
+    const inStock = stock > 0;
+
+    return `
+      <article class="product-card"
+        data-product-card="${escapeHTML(id)}">
+
+        <div class="product-media">
+
+          ${
+            !inStock
+              ? `<span class="coming-soon-badge">COMING SOON</span>`
+              : discount > 0
                 ? `<span class="discount-badge">${discount}% OFF</span>`
                 : ""
-            }
+          }
+
+          ${
+            image
+              ? `
+                <img
+                  class="product-card-image"
+                  src="${escapeHTML(image)}"
+                  alt="${escapeHTML(name)}"
+                  loading="lazy"
+                  onerror="this.style.display='none'">
+              `
+              : `<div class="product-placeholder">🛍️</div>`
+          }
+
+        </div>
+
+        <div class="product-card-body">
+
+          <div class="product-meta">
+            <span>${escapeHTML(productCategory(product))}</span>
 
             ${
-              image
-                ? `
-                  <img
-                    class="product-card-image"
-                    src="${escapeHTML(image)}"
-                    alt="${escapeHTML(name)}"
-                    loading="lazy"
-                    onerror="this.style.display='none'">
-                `
-                : `<div class="product-placeholder">🛍️</div>`
+              rating > 0
+                ? `<span class="product-rating">★ ${rating.toFixed(1)}</span>`
+                : ""
             }
           </div>
 
-          <div class="product-card-body">
-            <div class="product-meta">
-              <span>${escapeHTML(productCategory(product))}</span>
+          <h3>${escapeHTML(name)}</h3>
+
+          ${
+            product.description
+              ? `<p class="product-description">
+                  ${escapeHTML(product.description)}
+                </p>`
+              : ""
+          }
+
+          <div class="product-card-bottom">
+
+            <div>
+              <div class="product-price">${money(price)}</div>
+
               ${
-                rating > 0
-                  ? `<span class="product-rating">★ ${rating.toFixed(1)}</span>`
+                mrp > price
+                  ? `<span class="product-old-price">${money(mrp)}</span>`
                   : ""
               }
             </div>
 
-            <h3>${escapeHTML(name)}</h3>
+            <button
+              class="add-to-cart ${!inStock ? "coming-soon-button" : ""}"
+              type="button"
+              data-add-product="${escapeHTML(id)}"
+              ${!id || !inStock ? "disabled" : ""}>
+              ${!inStock ? "COMING SOON" : "🛒 Add"}
+            </button>
 
-            ${
-              product.description
-                ? `<p class="product-description">
-                    ${escapeHTML(product.description)}
-                  </p>`
-                : ""
-            }
-
-            <div class="product-card-bottom">
-              <div>
-                <div class="product-price">${money(price)}</div>
-                ${
-                  mrp > price
-                    ? `<span class="product-old-price">${money(mrp)}</span>`
-                    : ""
-                }
-              </div>
-
-              <button
-                class="add-to-cart"
-                type="button"
-                data-add-product="${escapeHTML(id)}"
-                ${!id || !inStock ? "disabled" : ""}>
-                ${!inStock ? "Out of Stock" : "🛒 Add"}
-              </button>
-            </div>
-
-            <div class="product-stock">
-              ${inStock ? "● In Stock" : "● Out of Stock"}
-            </div>
           </div>
-        </article>
-      `;
-    }).join("");
-  }
+
+          <div class="product-stock ${!inStock ? "stock-unavailable" : ""}">
+            ${inStock ? "● In Stock" : "● Currently Unavailable"}
+          </div>
+
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+
 
   // =====================================
   // CART ANIMATION
@@ -2875,37 +3051,43 @@ function renderCart() {
   // =====================================
 
   function addProduct(id) {
-    const product = state.products.find(
-      item => productId(item) === id
-    );
+  const product = state.products.find(
+    item => productId(item) === id
+  );
 
-    if (!product) return false;
+  if (!product) return false;
 
-    const stock = productStock(product);
-    const existing = state.cart.find(item => item.id === id);
-    const nextQuantity = (existing?.quantity || 0) + 1;
+  const stock = productStock(product);
 
-    if (nextQuantity > stock) {
-      alert("इस product का पर्याप्त stock उपलब्ध नहीं है।");
-      return false;
-    }
-
-    if (existing) {
-      existing.quantity = nextQuantity;
-      existing.name = productName(product);
-      existing.price = productPrice(product);
-    } else {
-      state.cart.push({
-        id,
-        name: productName(product),
-        price: productPrice(product),
-        quantity: 1
-      });
-    }
-
-    renderCart();
-    return true;
+  if (stock <= 0) {
+    alert("यह Product अभी उपलब्ध नहीं है। COMING SOON!");
+    return false;
   }
+
+  const existing = state.cart.find(item => item.id === id);
+  const nextQuantity = (existing?.quantity || 0) + 1;
+
+  if (nextQuantity > stock) {
+    alert("इस Product का पर्याप्त Stock उपलब्ध नहीं है।");
+    return false;
+  }
+
+  if (existing) {
+    existing.quantity = nextQuantity;
+    existing.name = productName(product);
+    existing.price = productPrice(product);
+  } else {
+    state.cart.push({
+      id,
+      name: productName(product),
+      price: productPrice(product),
+      quantity: 1
+    });
+  }
+
+  renderCart();
+  return true;
+}
 
   function changeQuantity(id, amount) {
     const item = state.cart.find(entry => entry.id === id);
@@ -2997,6 +3179,29 @@ async function loadProducts() {
         }
 
         state.products = products;
+
+        // Remove products from cart if they are out of stock.
+// Also limit cart quantity to currently available stock.
+state.cart = state.cart.reduce((updatedCart, item) => {
+  const product = products.find(
+    p => productId(p) === item.id
+  );
+
+  if (!product) return updatedCart;
+
+  const stock = productStock(product);
+
+  if (stock <= 0) return updatedCart;
+
+  updatedCart.push({
+    id: item.id,
+    name: productName(product),
+    price: productPrice(product),
+    quantity: Math.min(item.quantity, stock)
+  });
+
+  return updatedCart;
+}, []);
 
         renderCategories();
         renderProducts();
@@ -3959,6 +4164,7 @@ if (state.manualLocation) {
   // =====================================
 
   addDeliveryAreaStyles();
+  addComingSoonStyles();
   renderCart();
 
   loadShopStatus();

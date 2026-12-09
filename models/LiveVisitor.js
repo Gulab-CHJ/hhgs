@@ -12,8 +12,7 @@ const liveVisitorSchema = new mongoose.Schema({
     lastSeen: {
         type: Date,
         required: true,
-        default: Date.now,
-        index: true
+        default: Date.now
     },
 
     path: {
