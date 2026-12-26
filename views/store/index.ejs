@@ -131,43 +131,51 @@
 
 
 
-/* HAMBURGER MENU */
+/* HAMBURGER BUTTON */
 
 .market-menu-toggle {
   display: none;
   border: 0;
   background: #5146ee;
-  color: white;
+  color: #fff;
   border-radius: 10px;
-  padding: 11px 16px;
-  font-size: 24px;
+  width: 46px;
+  height: 44px;
+  font-size: 25px;
   font-weight: 800;
   cursor: pointer;
+  z-index: 10002;
 }
+
+/* MENU DEFAULT */
 
 .market-header-actions {
   display: contents;
 }
 
+/* COMPLAINT BUTTON */
+
 .market-complaint-link {
   display: inline-block;
   background: #5146ee;
   color: white;
-  padding: 10px 13px;
-  border-radius: 9px;
+  padding: 12px;
+  border-radius: 10px;
   text-decoration: none;
-  font-size: 13px;
-  white-space: nowrap;
+  font-size: 14px;
+  text-align: center;
 }
+
+/* MOBILE SIDE MENU */
 
 @media (max-width: 600px) {
 
   .store-header {
     position: relative;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    justify-content: space-between;
+    flex-wrap: nowrap;
   }
 
   .market-menu-toggle {
@@ -176,30 +184,71 @@
   }
 
   .market-header-actions {
-    display: none;
-    width: 100%;
+    display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 12px;
+    gap: 15px;
+
+    position: fixed;
+    top: 0;
+    right: 0;
+
+    width: min(82vw, 320px);
+    height: 100vh;
+    height: 100dvh;
+
+    padding: 85px 18px 25px;
+    box-sizing: border-box;
+
     background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    box-shadow: 0 5px 18px rgba(0,0,0,.08);
+    box-shadow: -8px 0 25px rgba(0,0,0,.18);
+
+    z-index: 10001;
+
+    transform: translateX(110%);
+    visibility: hidden;
+
+    transition:
+      transform .3s ease,
+      visibility .3s ease;
   }
 
+  /* OPEN MENU */
+
   .store-header.menu-open .market-header-actions {
-    display: flex;
+    transform: translateX(0);
+    visibility: visible;
   }
+
+  /* MENU ITEMS */
 
   .market-header-actions .search-box,
   .market-header-actions .cart-open,
   .market-header-actions .market-complaint-link {
     width: 100%;
+    min-height: 48px;
     box-sizing: border-box;
+    display: flex;
+    align-items: center;
     justify-content: center;
-    text-align: center;
+    border-radius: 10px;
+  }
+
+  .market-header-actions .search-box {
+    border: 1px solid #ddd;
+    padding: 10px;
+  }
+
+  .market-header-actions .search-box input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .market-menu-toggle {
+    position: relative;
+    z-index: 10002;
   }
 }
+
 
 
 
