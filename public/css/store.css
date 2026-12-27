@@ -1462,3 +1462,201 @@ img {
         font-size: 13px;
     }
 }
+
+
+/* =========================================
+   GS MARKET - HAMBURGER SIDE MENU
+========================================= */
+
+/* HAMBURGER BUTTON */
+
+.market-menu-toggle {
+  display: none;
+  width: 46px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: #5146ee;
+  color: #ffffff;
+  font-size: 25px;
+  font-weight: 800;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  z-index: 10002;
+}
+
+/* DESKTOP HEADER ACTIONS */
+
+.market-header-actions {
+  display: contents;
+}
+
+/* COMPLAINT BUTTON */
+
+.market-complaint-link {
+  display: inline-block;
+  background: #5146ee;
+  color: #ffffff;
+  padding: 10px 13px;
+  border-radius: 9px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* =========================================
+   MOBILE RESPONSIVE SIDE MENU
+========================================= */
+
+@media (max-width: 600px) {
+
+  /* HEADER */
+
+  .store-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  /* HAMBURGER ICON */
+
+  .market-menu-toggle {
+    display: flex;
+    margin-left: auto;
+    position: relative;
+  }
+
+  .market-menu-toggle:active {
+    transform: scale(.95);
+  }
+
+  /* SIDE MENU CLOSED */
+
+  .market-header-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+
+    width: min(82vw, 320px);
+    height: 100vh;
+    height: 100dvh;
+
+    padding: 85px 18px 25px;
+    box-sizing: border-box;
+
+    background: #ffffff;
+
+    box-shadow: -8px 0 25px rgba(0,0,0,.18);
+
+    overflow-y: auto;
+
+    z-index: 10001;
+
+    transform: translateX(105%);
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+      transform .3s ease,
+      visibility .3s ease;
+  }
+
+  /* SIDE MENU OPEN */
+
+  .store-header.menu-open .market-header-actions {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* SEARCH BOX */
+
+  .market-header-actions .search-box {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px;
+    box-sizing: border-box;
+
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+  }
+
+  .market-header-actions .search-box input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+  }
+
+  /* CART AND TRACK BUTTONS */
+
+  .market-header-actions .cart-open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 48px;
+
+    box-sizing: border-box;
+    border-radius: 10px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* COMPLAINT BUTTON */
+
+  .market-header-actions .market-complaint-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 48px;
+
+    box-sizing: border-box;
+    border-radius: 10px;
+  }
+}
+
+/* =========================================
+   DESKTOP RESPONSIVE
+========================================= */
+
+@media (min-width: 601px) {
+
+  .market-menu-toggle {
+    display: none !important;
+  }
+
+  .market-header-actions {
+    display: contents;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .market-header-actions {
+    transition: none;
+  }
+}
