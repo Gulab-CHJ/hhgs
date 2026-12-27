@@ -576,9 +576,9 @@ img {
 /* Closed shop */
 
 #productGrid.shop-is-closed > * {
-  opacity: .55;
-  filter: grayscale(.75);
-  pointer-events: none;
+  opacity: 1;
+  filter: none;
+  pointer-events: auto;
 }
 
 #productGrid.shop-is-closed button {
@@ -1359,191 +1359,156 @@ img {
   }
 }
 
-
-/* FIX: Product image ko div ke andar fit karein */
-
-.product-media {
-  width: 100%;
-  height: 235px;
-  min-height: 0;
-  padding: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  box-sizing: border-box;
-  background: #f1f5f9;
-}
-
-.product-media img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  min-width: 0;
-  min-height: 0;
-  object-fit: contain !important;
-  object-position: center center;
-  flex: 0 1 auto;
-}
-
-/* Mobile */
-@media (max-width: 600px) {
-  .product-media {
-    height: 145px;
-    min-height: 0;
-    padding: 6px;
+/* DESKTOP HEADER ACTIONS */
+@media (min-width: 601px) {
+  .market-menu-toggle,
+  .market-menu-heading {
+    display: none !important;
   }
 
-  .product-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain !important;
+  .market-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .market-header-actions .search-box {
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .market-complaint-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 13px;
+    border-radius: 9px;
+    background: #5146ee;
+    color: white;
+    text-decoration: none;
+    white-space: nowrap;
   }
 }
 
 
 /* =====================================
-   GS MARKET - MOBILE HEADER FINAL FIX
+   GS MARKET - UPDATED HEADER FINAL CSS
 ===================================== */
 
-@media (max-width: 600px) {
-
-    .store-header {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 9px !important;
-        padding: 10px !important;
-        align-items: center;
-    }
-
-    .store-header .store-brand {
-        grid-column: 1 / -1;
-    }
-
-    .store-header .search-box {
-        grid-column: 1 / -1 !important;
-        grid-row: auto !important;
-        width: 100%;
-        min-width: 0;
-    }
-
-    .store-header #openCart {
-        grid-column: 1 !important;
-        grid-row: auto !important;
-        width: 100%;
-        min-width: 0;
-        margin: 0;
-        padding: 12px 4px;
-        text-align: center;
-        font-size: 12px;
-        white-space: nowrap;
-    }
-
-    .store-header a[href="/market/track-order"] {
-        grid-column: 2 !important;
-        grid-row: auto !important;
-        width: 100%;
-        min-width: 0;
-        margin: 0;
-        padding: 12px 3px;
-        text-align: center;
-        font-size: 11px;
-        white-space: nowrap;
-    }
-
-    .store-header a[href="/market/complaints"] {
-        grid-column: 1 / -1 !important;
-        width: 100%;
-        margin: 0;
-        padding: 12px;
-        text-align: center;
-        font-size: 13px;
-    }
-}
-
-
-/* =========================================
-   GS MARKET - HAMBURGER SIDE MENU
-========================================= */
-
-/* HAMBURGER BUTTON */
-
-.market-menu-toggle {
-  display: none;
-  width: 46px;
-  height: 44px;
-  border: none;
-  border-radius: 10px;
-  background: #5146ee;
-  color: #ffffff;
-  font-size: 25px;
-  font-weight: 800;
-  cursor: pointer;
+/* HEADER */
+.store-header {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  z-index: 10002;
+  gap: 12px;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
-/* DESKTOP HEADER ACTIONS */
+.store-brand {
+  flex-shrink: 0;
+}
 
+/* SEARCH BOX */
+.store-header > .search-box {
+  display: flex !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  order: 2;
+  box-sizing: border-box;
+}
+
+.store-header > .search-box input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* HEADER ACTIONS */
 .market-header-actions {
   display: contents;
 }
 
-/* COMPLAINT BUTTON */
-
-.market-complaint-link {
-  display: inline-block;
-  background: #5146ee;
-  color: #ffffff;
-  padding: 10px 13px;
-  border-radius: 9px;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  text-align: center;
+.market-menu-toggle {
+  display: none;
 }
 
-/* =========================================
-   MOBILE RESPONSIVE SIDE MENU
-========================================= */
-
-@media (max-width: 600px) {
-
-  /* HEADER */
-
-  .store-header {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: nowrap;
-    gap: 10px;
+/* DESKTOP */
+@media (min-width: 601px) {
+  .market-menu-toggle,
+  .market-menu-heading {
+    display: none !important;
   }
-
-  /* HAMBURGER ICON */
-
-  .market-menu-toggle {
-    display: flex;
-    margin-left: auto;
-    position: relative;
-  }
-
-  .market-menu-toggle:active {
-    transform: scale(.95);
-  }
-
-  /* SIDE MENU CLOSED */
 
   .market-header-actions {
-    display: flex;
+    display: contents !important;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+
+  .store-header {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 8px;
+    padding: 10px !important;
+    width: 100%;
+  }
+
+  /* BRAND */
+  .store-brand {
+    display: none !important;
+  }
+
+  /* SEARCH - OUTSIDE DRAWER */
+  .store-header > .search-box {
+    display: flex !important;
+    order: 1;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 0 9px;
+    margin: 0;
+  }
+
+  .store-header > .search-box span {
+    flex-shrink: 0;
+    font-size: 20px;
+  }
+
+  .store-header > .search-box input {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 0;
+    font-size: 13px;
+  }
+
+  /* HAMBURGER - SAME ROW */
+  .market-menu-toggle {
+    display: flex !important;
+    order: 2;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: #5146ee;
+    color: #fff;
+    font-size: 25px;
+    cursor: pointer;
+    z-index: 10002;
+  }
+
+  /* RIGHT SIDE DRAWER */
+  .market-header-actions {
+    display: flex !important;
     flex-direction: column;
     align-items: stretch;
-    gap: 15px;
+    gap: 14px;
 
     position: fixed;
     top: 0;
@@ -1553,16 +1518,12 @@ img {
     width: min(82vw, 320px);
     height: 100vh;
     height: 100dvh;
+    padding: 20px 18px 25px;
 
-    padding: 85px 18px 25px;
-    box-sizing: border-box;
-
-    background: #ffffff;
-
-    box-shadow: -8px 0 25px rgba(0,0,0,.18);
+    background: #fff;
+    box-shadow: -8px 0 25px #0003;
 
     overflow-y: auto;
-
     z-index: 10001;
 
     transform: translateX(105%);
@@ -1574,89 +1535,56 @@ img {
       visibility .3s ease;
   }
 
-  /* SIDE MENU OPEN */
-
+  /* OPEN DRAWER */
   .store-header.menu-open .market-header-actions {
     transform: translateX(0);
     visibility: visible;
     pointer-events: auto;
   }
 
-  /* SEARCH BOX */
-
-  .market-header-actions .search-box {
+  /* DRAWER HEADING */
+  .market-menu-heading {
     display: flex;
     align-items: center;
-    width: 100%;
-    min-height: 48px;
-    padding: 10px;
-    box-sizing: border-box;
-
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e2e9f1;
   }
 
-  .market-header-actions .search-box input {
+  .market-menu-heading strong {
+    font-size: 18px;
+    color: #1c273b;
+  }
+
+  #marketMenuClose {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 9px;
+    background: #f1f3f8;
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  /* DRAWER BUTTONS */
+  .market-header-actions .cart-open,
+  .market-header-actions a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     min-width: 0;
-    border: none;
-    outline: none;
-  }
-
-  /* CART AND TRACK BUTTONS */
-
-  .market-header-actions .cart-open {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 100%;
     min-height: 48px;
-
+    margin: 0;
     box-sizing: border-box;
-    border-radius: 10px;
-    text-align: center;
-    white-space: nowrap;
   }
-
-  /* COMPLAINT BUTTON */
 
   .market-header-actions .market-complaint-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 100%;
-    min-height: 48px;
-
-    box-sizing: border-box;
-    border-radius: 10px;
-  }
-}
-
-/* =========================================
-   DESKTOP RESPONSIVE
-========================================= */
-
-@media (min-width: 601px) {
-
-  .market-menu-toggle {
-    display: none !important;
-  }
-
-  .market-header-actions {
-    display: contents;
-  }
-}
-
-/* =========================================
-   REDUCED MOTION
-========================================= */
-
-@media (prefers-reduced-motion: reduce) {
-
-  .market-header-actions {
-    transition: none;
+    padding: 12px;
+    border-radius: 12px;
+    background: #f3f1ff;
+    color: #5146ee;
+    font-weight: 800;
   }
 }
