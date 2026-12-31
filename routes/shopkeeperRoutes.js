@@ -1783,7 +1783,7 @@ function renderOrders(orders){
 
     if(!orders.length){
         container.innerHTML =
-            '<div class="empty">अभी कोई Paid Order नहीं है।</div>';
+            '<div class="empty">अभी कोई ऑर्डर नहीं है।</div>';
         return;
     }
 
@@ -2211,12 +2211,10 @@ router.get("/api/orders", requireShopkeeper, async (req, res) => {
 
     try{
 
-        const orders = await Order.find({
-            paymentStatus: /^paid$/i
-        })
-        .sort({createdAt:-1})
-        .limit(100)
-        .lean();
+        const orders = await Order.find({})
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .lean();
 
         const productCount = await Product.countDocuments({
             active:true
@@ -2560,10 +2558,7 @@ router.post("/api/orders/:id/status", requireShopkeeper, async (req, res) => {
             });
         }
 
-        const order = await Order.findOne({
-            _id:req.params.id,
-            paymentStatus:/^paid$/i
-        });
+        const order = await Order.findById(req.params.id);
 
         if(!order){
             return res.status(404).json({
