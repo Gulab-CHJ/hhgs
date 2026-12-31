@@ -592,14 +592,51 @@
 
       <!-- PAYMENT -->
 
-      <button type="submit"
-        id="payButton"
-        class="primary-button"
-        disabled>
+      <!-- PAYMENT METHOD -->
+<div class="payment-method-box" style="
+  margin:15px 0;
+  padding:14px;
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-radius:12px;">
 
-        Shop status checking...
+  <h3 style="margin:0 0 12px;">Payment Method चुनें</h3>
 
-      </button>
+  <label style="display:flex;align-items:center;gap:10px;margin:12px 0;">
+    <input
+      type="radio"
+      name="paymentMethod"
+      value="Razorpay"
+      checked>
+    <span>
+      <strong>Online Payment</strong><br>
+      <small>पूरा पैसा अभी ऑनलाइन भुगतान करें।</small>
+    </span>
+  </label>
+
+  <label style="display:flex;align-items:center;gap:10px;margin:12px 0;">
+    <input
+      type="radio"
+      name="paymentMethod"
+      value="COD">
+    <span>
+      <strong>Cash on Delivery (COD)</strong><br>
+      <small>अभी ₹1 ऑनलाइन दें, बाकी पैसा डिलीवरी पर नकद दें।</small>
+    </span>
+  </label>
+
+  <p style="font-size:12px;color:#64748b;margin:8px 0 0;">
+    COD में ₹1 की ऑनलाइन पुष्टि राशि आपके कुल ऑर्डर में ही शामिल होगी।
+  </p>
+</div>
+
+<!-- PAYMENT BUTTON -->
+<button type="submit"
+  id="payButton"
+  class="primary-button"
+  disabled>
+  Continue to Payment
+</button>
 
       <p class="secure-note">
 

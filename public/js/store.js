@@ -3682,85 +3682,142 @@ addManualMapStyles();
     document.head.appendChild(style);
   }
 
-  function showOrderConfirmation(details = {}) {
-    addOrderConfirmationStyles();
+ 
+function showOrderConfirmation(details = {}) {
+  addOrderConfirmationStyles();
 
-    let overlay = $("gsOrderConfirmation");
-    if (!overlay) {
-      overlay = document.createElement("div");
-      overlay.id = "gsOrderConfirmation";
-      overlay.setAttribute("role", "dialog");
-      overlay.setAttribute("aria-modal", "true");
-      overlay.setAttribute("aria-label", "Order confirmation");
-      document.body.appendChild(overlay);
-    }
+  let overlay = $("gsOrderConfirmation");
 
-    const orderNumber = String(details.orderNumber || "Confirmed");
-    const customerName = String(details.customerName || "Customer");
-    const customerPhone = String(details.customerPhone || "");
-    const total = Number(details.total);
-    const totalText = money(Number.isFinite(total) ? total : 0);
-
-    overlay.innerHTML = `
-      <section class="gs-confirm-card">
-        <div class="gs-confirm-brand">GS MARKET · HHGS23</div>
-        <div class="gs-confirm-check" aria-hidden="true">✓</div>
-        <h2 class="gs-confirm-title">Order Placed Successfully!</h2>
-        <p class="gs-confirm-subtitle">
-          Thank you for shopping with GS Market.<br>
-          आपका ऑर्डर सफलतापूर्वक प्राप्त हो गया है।
-        </p>
-
-        <div class="gs-confirm-details">
-          <div class="gs-confirm-order-label">ORDER NUMBER</div>
-          <div class="gs-confirm-order-number">${escapeHTML(orderNumber)}</div>
-
-          <div class="gs-confirm-row">
-            <span>Customer</span>
-            <strong>${escapeHTML(customerName)}</strong>
-          </div>
-          <div class="gs-confirm-row">
-            <span>Mobile</span>
-            <strong>${escapeHTML(customerPhone || "—")}</strong>
-          </div>
-          <div class="gs-confirm-row">
-            <span>Payment Status</span>
-            <strong class="gs-confirm-paid">✓ PAID</strong>
-          </div>
-          <div class="gs-confirm-row">
-            <span>Order Status</span>
-            <strong>CONFIRMED</strong>
-          </div>
-          <div class="gs-confirm-row">
-            <span>Order Total</span>
-            <strong class="gs-confirm-total">${escapeHTML(totalText)}</strong>
-          </div>
-        </div>
-
-        <div class="gs-confirm-preparing">
-          <span aria-hidden="true">🛵</span>
-          <span>Your order is being prepared</span>
-        </div>
-
-        <a class="gs-confirm-track" href="/market/track-order">
-          Track Your Order&nbsp; →
-        </a>
-        <button class="gs-confirm-continue" type="button" id="gsContinueShopping">
-          Continue Shopping
-        </button>
-        <p class="gs-confirm-help">Need help? Contact Support</p>
-      </section>
-    `;
-
-    overlay.style.display = "flex";
-    document.body.style.overflow = "hidden";
-
-    $("gsContinueShopping")?.addEventListener("click", () => {
-      overlay.style.display = "none";
-      document.body.style.overflow = "";
-      $("productGrid")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "gsOrderConfirmation";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Order confirmation");
+    document.body.appendChild(overlay);
   }
+
+  const orderNumber = String(details.orderNumber || "Confirmed");
+  const customerName = String(details.customerName || "Customer");
+  const customerPhone = String(details.customerPhone || "");
+
+  const total = Number(details.total) || 0;
+  const amountPaid = Number(details.amountPaid) || 0;
+  const amountDue = Number(details.amountDue) || 0;
+
+  const paymentMethod = details.paymentMethod || "Razorpay";
+  const paymentStatus = details.paymentStatus || "Pending";
+  const orderStatus = details.orderStatus || "Pending";
+
+  const isCOD = paymentMethod === "COD";
+
+  const paymentStatusText = {
+    Paid: "✓ FULLY PAID",
+    PartiallyPaid: "✓ ₹1 PAID",
+    Pending: "PAYMENT PENDING",
+    Failed: "PAYMENT FAILED",
+    Refunded: "REFUNDED"
+  }[paymentStatus] || paymentStatus;
+
+  overlay.innerHTML = `
+    <section class="gs-confirm-card">
+
+      <div class="gs-confirm-brand">GS MARKET · HHGS23</div>
+
+      <div class="gs-confirm-check" aria-hidden="true">✓</div>
+
+      <h2 class="gs-confirm-title">Order Placed Successfully!</h2>
+
+      <p class="gs-confirm-subtitle">
+        Thank you for shopping with GS Market.<br>
+        आपका ऑर्डर सफलतापूर्वक प्राप्त हो गया है।
+      </p>
+
+      <div class="gs-confirm-details">
+
+        <div class="gs-confirm-order-label">ORDER NUMBER</div>
+
+        <div class="gs-confirm-order-number">
+          ${escapeHTML(orderNumber)}
+        </div>
+
+        <div class="gs-confirm-row">
+          <span>Customer</span>
+          <strong>${escapeHTML(customerName)}</strong>
+        </div>
+
+        <div class="gs-confirm-row">
+          <span>Mobile</span>
+          <strong>${escapeHTML(customerPhone || "—")}</strong>
+        </div>
+
+        <div class="gs-confirm-row">
+          <span>Payment Method</span>
+          <strong>${isCOD ? "Cash on Delivery" : "Online Payment"}</strong>
+        </div>
+
+        <div class="gs-confirm-row">
+          <span>Payment Status</span>
+          <strong class="gs-confirm-paid">
+            ${escapeHTML(paymentStatusText)}
+          </strong>
+        </div>
+
+        <div class="gs-confirm-row">
+          <span>Order Status</span>
+          <strong>${escapeHTML(orderStatus)}</strong>
+        </div>
+
+        <div class="gs-confirm-row">
+          <span>Order Total</span>
+          <strong class="gs-confirm-total">${money(total)}</strong>
+        </div>
+
+        <div class="gs-confirm-row">
+          <span>Online Paid</span>
+          <strong class="gs-confirm-paid">${money(amountPaid)}</strong>
+        </div>
+
+        <div class="gs-confirm-row">
+          <span>${isCOD ? "Delivery पर Cash देना है" : "Remaining Amount"}</span>
+          <strong>${money(amountDue)}</strong>
+        </div>
+
+      </div>
+
+      <div class="gs-confirm-preparing">
+        <span aria-hidden="true">🛵</span>
+        <span>Your order is being prepared</span>
+      </div>
+
+      <a class="gs-confirm-track" href="/market/track-order">
+        Track Your Order&nbsp; →
+      </a>
+
+      <button class="gs-confirm-continue"
+        type="button"
+        id="gsContinueShopping">
+        Continue Shopping
+      </button>
+
+      <p class="gs-confirm-help">Need help? Contact Support</p>
+
+    </section>
+  `;
+
+  overlay.style.display = "flex";
+  document.body.style.overflow = "hidden";
+
+  $("gsContinueShopping")?.addEventListener("click", () => {
+    overlay.style.display = "none";
+    document.body.style.overflow = "";
+    $("productGrid")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  });
+}
+
 
   // =====================================
   // CHECKOUT
@@ -3796,6 +3853,16 @@ addManualMapStyles();
         address: $("customerAddress")?.value.trim() || ""
       };
 
+      // SELECTED PAYMENT METHOD
+const paymentMethod =
+  document.querySelector('input[name="paymentMethod"]:checked')?.value
+  || "Razorpay";
+
+if (!["Razorpay", "COD"].includes(paymentMethod)) {
+  showCheckoutMessage("कृपया सही Payment Method चुनें।");
+  return;
+}
+
       if (
         !customer.name ||
         !customer.phone ||
@@ -3817,11 +3884,11 @@ addManualMapStyles();
       }
 
       if (typeof window.Razorpay !== "function") {
-        showCheckoutMessage(
-          "Razorpay Checkout load नहीं हुआ।"
-        );
-        return;
-      }
+  showCheckoutMessage(
+    "Payment Checkout load नहीं हुआ। पेज Refresh करें।"
+  );
+  return;
+}
 
       setBusy(true, "GPS location प्राप्त हो रही है...");
       showCheckoutMessage(
@@ -3866,15 +3933,18 @@ if (state.manualLocation) {
               "Accept": "application/json"
             },
             body: JSON.stringify({
-              customer,
-              items,
-              latitude: gps.latitude,
-              longitude: gps.longitude,
-              location: {
-                latitude: gps.latitude,
-                longitude: gps.longitude
-              }
-            })
+  customer,
+  items,
+  paymentMethod,
+
+  latitude: gps.latitude,
+  longitude: gps.longitude,
+
+  location: {
+    latitude: gps.latitude,
+    longitude: gps.longitude
+  }
+})
           }
         );
 
@@ -3902,15 +3972,28 @@ if (state.manualLocation) {
           );
         }
 
-        // STEP 4: RAZORPAY CHECKOUT
-        setBusy(false, "Pay Now");
+        const razorpayAmount = Number(orderData.amount);
 
+if (
+  !Number.isFinite(razorpayAmount) ||
+  razorpayAmount <= 0
+) {
+  throw new Error("Payment Amount सही नहीं मिला।");
+}
+
+        
+        // STEP 4: RAZORPAY CHECKOUT
+        setBusy(true, "Payment Window खुल रही है...");
         const options = {
           key: orderData.keyId,
           amount: orderData.amount,
           currency: orderData.currency || "INR",
           name: "GS Market",
-          description: "GS Market Product Purchase",
+
+          description: paymentMethod === "COD"
+            ? "COD Order Confirmation Fee"
+            : "GS Market Product Purchase",
+
           order_id: orderData.razorpayOrderId,
 
           prefill: {
@@ -3919,7 +4002,8 @@ if (state.manualLocation) {
           },
 
           notes: {
-            orderNumber: orderData.orderNumber || ""
+            orderNumber: orderData.orderNumber || "",
+            paymentMethod
           },
 
           theme: {
@@ -3931,18 +4015,13 @@ if (state.manualLocation) {
               showCheckoutMessage(
                 "Payment window बंद हुई। Payment status जाँचकर ही दोबारा भुगतान करें।"
               );
-
               setBusy(false, "Pay Now");
             }
           },
 
-          // STEP 5: PAYMENT VERIFICATION
           handler: async function (paymentResponse) {
             setBusy(true, "Payment verify हो रहा है...");
-
-            showCheckoutMessage(
-              "Payment verify हो रहा है। कृपया प्रतीक्षा करें..."
-            );
+            showCheckoutMessage("Payment verify हो रहा है...");
 
             try {
               const verifyResponse = await fetch(
@@ -3971,53 +4050,54 @@ if (state.manualLocation) {
 
               if (!verifyResponse.ok || !verifyData.success) {
                 throw new Error(
-                  verifyData.message ||
-                  "Payment verify नहीं हुआ।"
+                  verifyData.message || "Payment verify नहीं हुआ।"
                 );
               }
 
-              // Payment is shown as successful ONLY after backend verification.
-              // Capture the paid amount before clearing the cart.
-              const confirmedOrderNumber =
-                verifyData.orderNumber ||
-                orderData.orderNumber ||
-                "";
-
-              const confirmedTotal =
-                Number(orderData.amount) > 0
-                  ? Number(orderData.amount) / 100
-                  : cartSubtotal() + (
-                      cartSubtotal() > 0 && cartSubtotal() < 100 ? 20 : 0
-                    );
-
+              // Clear cart only after server verification
               state.cart = [];
               renderCart();
 
               showOrderConfirmation({
-                orderNumber: confirmedOrderNumber,
+                orderNumber:
+                  verifyData.orderNumber || orderData.orderNumber,
+
                 customerName:
                   verifyData.customerName ||
                   orderData.customerName ||
                   customer.name,
+
                 customerPhone:
                   verifyData.customerPhone ||
                   orderData.customerPhone ||
                   phone,
-                total: confirmedTotal
+
+                total: Number(
+                  verifyData.totalAmount ?? orderData.totalAmount
+                ),
+
+                paymentMethod:
+                  verifyData.paymentMethod || paymentMethod,
+
+                amountPaid: Number(
+                  verifyData.amountPaid ?? orderData.amountToPay
+                ),
+
+                amountDue: Number(
+                  verifyData.amountDue ?? orderData.amountDue
+                ),
+
+                paymentStatus: verifyData.paymentStatus,
+                orderStatus: verifyData.orderStatus
               });
 
               form.reset();
 
             } catch (verifyError) {
-              console.error(
-                "GS Market payment verification:",
-                verifyError
-              );
+              console.error("Payment verification:", verifyError);
 
               showCheckoutMessage(
-                "Payment का final status verify नहीं हो सका। " +
-                "यदि पैसे कटे हैं तो दोबारा भुगतान करने से पहले " +
-                "order status जाँचें। Order: " +
+                "Payment verify नहीं हो सका। यदि पैसे कटे हैं तो दोबारा भुगतान करने से पहले Order Status जाँचें। Order: " +
                 (orderData.orderNumber || "")
               );
 
@@ -4030,20 +4110,17 @@ if (state.manualLocation) {
         const checkout = new window.Razorpay(options);
 
         checkout.on("payment.failed", function (response) {
-          console.error(
-            "Razorpay payment failed:",
-            response.error
-          );
+          console.error("Razorpay payment failed:", response.error);
 
           showCheckoutMessage(
-            "Payment पूरा नहीं हुआ। यदि पैसे कटे हैं, " +
-            "तो order status जाँचें।"
+            "Payment पूरा नहीं हुआ। यदि पैसे कटे हैं तो Order Status जाँचें।"
           );
 
           setBusy(false, "Pay Now");
         });
 
         checkout.open();
+
 
       } catch (error) {
         console.error("GS Market checkout error:", error);

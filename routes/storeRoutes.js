@@ -244,19 +244,45 @@ router.post("/api/checkout/create", async (req, res) => {
     // CUSTOMER GPS
     // ---------------------------------
 
-    const {
-      customer,
-      items,
-      latitude,
-      longitude
-    } = req.body;
+    // const {
+    //   customer,
+    //   items,
+    //   latitude,
+    //   longitude
+    // } = req.body;
 
-    if (!validCoordinates(latitude, longitude)) {
-      return res.status(400).json({
-        success: false,
-        message: "Order करने के लिए अपनी GPS location Allow करें।"
-      });
-    }
+    // if (!validCoordinates(latitude, longitude)) {
+    //   return res.status(400).json({
+    //     success: false,
+    //     message: "Order करने के लिए अपनी GPS location Allow करें।"
+    //   });
+    // }
+
+
+
+    const {
+  customer,
+  items,
+  latitude,
+  longitude,
+  paymentMethod
+} = req.body;
+
+// Payment method validation
+if (!["Razorpay", "COD"].includes(paymentMethod)) {
+  return res.status(400).json({
+    success: false,
+    message: "कृपया सही Payment Method चुनें।"
+  });
+}
+
+// GPS location validation
+if (!validCoordinates(latitude, longitude)) {
+  return res.status(400).json({
+    success: false,
+    message: "Order करने के लिए अपनी GPS location Allow करें।"
+  });
+}
 
     const customerLatitude = Number(latitude);
     const customerLongitude = Number(longitude);
@@ -491,81 +517,194 @@ const deliveryCharge = subtotal >= 99 ? 0 : 20;
     // CREATE DATABASE ORDER
     // ---------------------------------
 
-    const orderNumber = makeOrderNumber();
+//     const orderNumber = makeOrderNumber();
 
-    const dbOrder = await Order.create({
+//     const dbOrder = await Order.create({
+//       orderNumber,
+
+//       customer: {
+//         name: String(customer.name).trim().slice(0, 100),
+//         phone,
+//         address: String(customer.address).trim().slice(0, 1000)
+//       },
+
+//       items: orderItems,
+
+//       subtotal,
+//       deliveryCharge,
+//       totalAmount,
+
+//       paymentMethod: "Razorpay",
+//       paymentStatus: "Pending",
+//       orderStatus: "Pending"
+//     });
+
+
+//     // ---------------------------------
+//     // CREATE RAZORPAY ORDER
+//     // ---------------------------------
+
+//     try {
+//       const paymentOrder = await getRazorpay().orders.create({
+//         amount: Math.round(totalAmount * 100),
+//         currency: "INR",
+//         receipt: orderNumber,
+
+//         notes: {
+//           databaseOrderId: String(dbOrder._id),
+//           orderNumber
+//         }
+//       });
+
+//       dbOrder.razorpayOrderId = paymentOrder.id;
+
+//       await dbOrder.save();
+
+//       return res.json({
+//         success: true,
+//         keyId: process.env.RAZORPAY_KEY_ID,
+//         razorpayOrderId: paymentOrder.id,
+//         amount: paymentOrder.amount,
+//         currency: paymentOrder.currency,
+//         orderNumber,
+//         customerName: dbOrder.customer.name,
+//         customerPhone: dbOrder.customer.phone
+//       });
+
+//     } catch (paymentError) {
+//       console.error("Razorpay create order error:", paymentError);
+
+//       await Order.deleteOne({
+//         _id: dbOrder._id
+//       });
+
+//       return res.status(502).json({
+//         success: false,
+//         message: "Payment शुरू नहीं हो पाया। कुछ देर बाद दोबारा कोशिश करें।"
+//       });
+//     }
+
+//   } catch (error) {
+//     console.error("Checkout create error:", error);
+
+//     return res.status(500).json({
+//       success: false,
+//       message: "Order बनाने में समस्या हुई।"
+//     });
+//   }
+// });
+
+
+
+
+
+const orderNumber = makeOrderNumber();
+
+// ---------------------------------
+// PAYMENT CALCULATION
+// ---------------------------------
+
+const confirmationFee = paymentMethod === "COD" ? 1 : 0;
+
+const amountToPay = paymentMethod === "COD"
+  ? confirmationFee
+  : totalAmount;
+
+const amountDue = totalAmount - amountToPay;
+
+// ---------------------------------
+// CREATE DATABASE ORDER
+// ---------------------------------
+
+const dbOrder = await Order.create({
+  orderNumber,
+
+  customer: {
+    name: String(customer.name).trim().slice(0, 100),
+    phone,
+    address: String(customer.address).trim().slice(0, 1000)
+  },
+
+  items: orderItems,
+
+  subtotal,
+  deliveryCharge,
+  totalAmount,
+
+  paymentMethod,
+
+  confirmationFee,
+  amountPaid: 0,
+  amountDue,
+
+  paymentStatus: "Pending",
+  orderStatus: "Pending"
+});
+
+// ---------------------------------
+// CREATE RAZORPAY ORDER
+// ---------------------------------
+
+try {
+  const paymentOrder = await getRazorpay().orders.create({
+    amount: Math.round(amountToPay * 100),
+    currency: "INR",
+    receipt: orderNumber,
+
+    notes: {
+      databaseOrderId: String(dbOrder._id),
       orderNumber,
-
-      customer: {
-        name: String(customer.name).trim().slice(0, 100),
-        phone,
-        address: String(customer.address).trim().slice(0, 1000)
-      },
-
-      items: orderItems,
-
-      subtotal,
-      deliveryCharge,
-      totalAmount,
-
-      paymentMethod: "Razorpay",
-      paymentStatus: "Pending",
-      orderStatus: "Pending"
-    });
-
-
-    // ---------------------------------
-    // CREATE RAZORPAY ORDER
-    // ---------------------------------
-
-    try {
-      const paymentOrder = await getRazorpay().orders.create({
-        amount: Math.round(totalAmount * 100),
-        currency: "INR",
-        receipt: orderNumber,
-
-        notes: {
-          databaseOrderId: String(dbOrder._id),
-          orderNumber
-        }
-      });
-
-      dbOrder.razorpayOrderId = paymentOrder.id;
-
-      await dbOrder.save();
-
-      return res.json({
-        success: true,
-        keyId: process.env.RAZORPAY_KEY_ID,
-        razorpayOrderId: paymentOrder.id,
-        amount: paymentOrder.amount,
-        currency: paymentOrder.currency,
-        orderNumber,
-        customerName: dbOrder.customer.name,
-        customerPhone: dbOrder.customer.phone
-      });
-
-    } catch (paymentError) {
-      console.error("Razorpay create order error:", paymentError);
-
-      await Order.deleteOne({
-        _id: dbOrder._id
-      });
-
-      return res.status(502).json({
-        success: false,
-        message: "Payment शुरू नहीं हो पाया। कुछ देर बाद दोबारा कोशिश करें।"
-      });
+      paymentMethod
     }
+  });
 
-  } catch (error) {
-    console.error("Checkout create error:", error);
+  dbOrder.razorpayOrderId = paymentOrder.id;
 
-    return res.status(500).json({
-      success: false,
-      message: "Order बनाने में समस्या हुई।"
-    });
-  }
+  await dbOrder.save();
+
+  return res.json({
+    success: true,
+
+    keyId: process.env.RAZORPAY_KEY_ID,
+
+    razorpayOrderId: paymentOrder.id,
+    amount: paymentOrder.amount,
+    currency: paymentOrder.currency,
+
+    orderNumber,
+
+    paymentMethod,
+
+    totalAmount,
+    confirmationFee,
+    amountToPay,
+    amountDue,
+
+    customerName: dbOrder.customer.name,
+    customerPhone: dbOrder.customer.phone
+  });
+
+} catch (paymentError) {
+  console.error("Razorpay create order error:", paymentError);
+
+  await Order.deleteOne({
+    _id: dbOrder._id
+  });
+
+  return res.status(502).json({
+    success: false,
+    message: "Payment शुरू नहीं हो पाया। कुछ देर बाद दोबारा कोशिश करें।"
+  });
+}
+
+} catch (error) {
+  console.error("Checkout create error:", error);
+
+  return res.status(500).json({
+    success: false,
+    message: "Order बनाने में समस्या हुई।"
+  });
+}
 });
 
 
@@ -603,17 +742,31 @@ router.post("/api/checkout/verify", async (req, res) => {
       });
     }
 
-    // Repeated verification must not deduct stock twice.
-    if (order.paymentStatus === "Paid") {
-      return res.json({
-        success: true,
-        message: "Payment पहले ही verify हो चुका है।",
-        orderNumber: order.orderNumber
-      });
-    }
+    // Already verified payment
+   // ---------------------------------
+// PREVENT DUPLICATE VERIFICATION
+// ---------------------------------
 
+if (order.razorpayPaymentId) {
+  return res.json({
+    success: true,
+    message: "Payment पहले ही verify हो चुका है।",
+    orderNumber: order.orderNumber,
+    paymentMethod: order.paymentMethod,
+    totalAmount: order.totalAmount,
+    amountPaid: order.amountPaid,
+    amountDue: order.amountDue,
+    paymentStatus: order.paymentStatus,
+    orderStatus: order.orderStatus
+  });
+}
+
+    // Verify Razorpay signature
     const expectedSignature = crypto
-      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+      .createHmac(
+        "sha256",
+        process.env.RAZORPAY_KEY_SECRET
+      )
       .update(`${razorpay_order_id}|${razorpay_payment_id}`)
       .digest("hex");
 
@@ -635,19 +788,27 @@ router.post("/api/checkout/verify", async (req, res) => {
       );
 
     if (!validSignature) {
-      order.paymentStatus = "Failed";
-      await order.save();
-
       return res.status(400).json({
         success: false,
         message: "Payment signature verify नहीं हुआ।"
       });
     }
 
-
     // ---------------------------------
     // VERIFY PAYMENT WITH RAZORPAY
     // ---------------------------------
+
+    const expectedAmount =
+      order.paymentMethod === "COD"
+        ? Number(order.confirmationFee)
+        : Number(order.totalAmount);
+
+    if (!Number.isFinite(expectedAmount) || expectedAmount <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Order payment amount गलत है।"
+      });
+    }
 
     const payment = await getRazorpay().payments.fetch(
       razorpay_payment_id
@@ -656,7 +817,7 @@ router.post("/api/checkout/verify", async (req, res) => {
     if (
       payment.order_id !== razorpay_order_id ||
       payment.status !== "captured" ||
-      payment.amount !== Math.round(order.totalAmount * 100) ||
+      payment.amount !== Math.round(expectedAmount * 100) ||
       payment.currency !== "INR"
     ) {
       return res.status(400).json({
@@ -664,7 +825,6 @@ router.post("/api/checkout/verify", async (req, res) => {
         message: "Payment captured होने की पुष्टि नहीं हुई।"
       });
     }
-
 
     // ---------------------------------
     // DECREASE INVENTORY AFTER PAYMENT
@@ -691,7 +851,22 @@ router.post("/api/checkout/verify", async (req, res) => {
       }
     }
 
-    order.paymentStatus = "Paid";
+    // ---------------------------------
+    // UPDATE PAYMENT DETAILS
+    // ---------------------------------
+
+    order.amountPaid = expectedAmount;
+
+    order.amountDue = Math.max(
+      0,
+      Number(order.totalAmount) - expectedAmount
+    );
+
+    order.paymentStatus =
+      order.paymentMethod === "COD"
+        ? "PartiallyPaid"
+        : "Paid";
+
     order.razorpayPaymentId = razorpay_payment_id;
     order.razorpaySignature = razorpay_signature;
 
@@ -706,9 +881,17 @@ router.post("/api/checkout/verify", async (req, res) => {
 
       message: inventoryIssue
         ? "Payment सफल है। Stock की पुष्टि के लिए support से संपर्क करें।"
-        : "Payment सफल! आपका order confirm हो गया है।",
+        : order.paymentMethod === "COD"
+          ? "₹1 confirmation fee सफलतापूर्वक जमा हुआ। बाकी पैसा delivery पर दें।"
+          : "Payment सफल! आपका order confirm हो गया है।",
 
-      orderNumber: order.orderNumber
+      orderNumber: order.orderNumber,
+      paymentMethod: order.paymentMethod,
+      totalAmount: order.totalAmount,
+      amountPaid: order.amountPaid,
+      amountDue: order.amountDue,
+      paymentStatus: order.paymentStatus,
+      orderStatus: order.orderStatus
     });
 
   } catch (error) {
@@ -720,8 +903,6 @@ router.post("/api/checkout/verify", async (req, res) => {
     });
   }
 });
-
-
 
 
 

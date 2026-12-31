@@ -1,46 +1,3 @@
-// const mongoose = require("mongoose");
-
-
-// const orderSchema = new mongoose.Schema({
-
-// doctorId:{
-// type:String,
-// required:true
-// },
-
-// doctorName:String,
-
-// products:[{
-
-// productId:String,
-// name:String,
-// price:Number,
-// qty:Number
-
-// }],
-
-
-// total:Number,
-
-
-// status:{
-// type:String,
-// default:"Pending"
-// },
-
-
-// createdAt:{
-// type:Date,
-// default:Date.now
-// }
-
-
-// });
-
-
-// module.exports = mongoose.model("Order",orderSchema);
-
-
 
 const mongoose = require("mongoose");
 
@@ -51,34 +8,11 @@ const orderItemSchema = new mongoose.Schema(
       ref: "Product",
       required: true
     },
-
-    name: {
-      type: String,
-      required: true
-    },
-
-    image: {
-      type: String,
-      default: ""
-    },
-
-    price: {
-      type: Number,
-      required: true,
-      min: 0
-    },
-
-    quantity: {
-      type: Number,
-      required: true,
-      min: 1
-    },
-
-    subtotal: {
-      type: Number,
-      required: true,
-      min: 0
-    }
+    name: { type: String, required: true },
+    image: { type: String, default: "" },
+    price: { type: Number, required: true, min: 0 },
+    quantity: { type: Number, required: true, min: 1 },
+    subtotal: { type: Number, required: true, min: 0 }
   },
   { _id: false }
 );
@@ -93,23 +27,9 @@ const orderSchema = new mongoose.Schema(
     },
 
     customer: {
-      name: {
-        type: String,
-        required: true,
-        trim: true
-      },
-
-      phone: {
-        type: String,
-        required: true,
-        trim: true
-      },
-
-      address: {
-        type: String,
-        required: true,
-        trim: true
-      }
+      name: { type: String, required: true, trim: true },
+      phone: { type: String, required: true, trim: true },
+      address: { type: String, required: true, trim: true }
     },
 
     items: {
@@ -121,33 +41,37 @@ const orderSchema = new mongoose.Schema(
       }
     },
 
-    subtotal: {
-      type: Number,
-      required: true,
-      min: 0
+    subtotal: { type: Number, required: true, min: 0 },
+    deliveryCharge: { type: Number, default: 0, min: 0 },
+    totalAmount: { type: Number, required: true, min: 0 },
+
+    paymentMethod: {
+      type: String,
+      enum: ["Razorpay", "COD"],
+      default: "Razorpay"
     },
 
-    deliveryCharge: {
+    confirmationFee: {
       type: Number,
       default: 0,
       min: 0
     },
 
-    totalAmount: {
+    amountPaid: {
       type: Number,
-      required: true,
+      default: 0,
       min: 0
     },
 
-    paymentMethod: {
-      type: String,
-      enum: ["Razorpay"],
-      default: "Razorpay"
+    amountDue: {
+      type: Number,
+      default: 0,
+      min: 0
     },
 
     paymentStatus: {
       type: String,
-      enum: ["Pending", "Paid", "Failed", "Refunded"],
+      enum: ["Pending", "PartiallyPaid", "Paid", "Failed", "Refunded"],
       default: "Pending"
     },
 
@@ -163,20 +87,9 @@ const orderSchema = new mongoose.Schema(
       default: "Pending"
     },
 
-    razorpayOrderId: {
-      type: String,
-      default: ""
-    },
-
-    razorpayPaymentId: {
-      type: String,
-      default: ""
-    },
-
-    razorpaySignature: {
-      type: String,
-      default: ""
-    }
+    razorpayOrderId: { type: String, default: "" },
+    razorpayPaymentId: { type: String, default: "" },
+    razorpaySignature: { type: String, default: "" }
   },
   {
     timestamps: true,
