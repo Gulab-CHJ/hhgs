@@ -2211,11 +2211,10 @@ router.get("/api/orders", requireShopkeeper, async (req, res) => {
 
     try{
 
-       const orders = await Order.find({
-    $or: [
-        { paymentStatus: "Paid" },
-        { paymentStatus: "Partial COD" }
-    ]
+      const orders = await Order.find({
+    paymentStatus: {
+        $in: ["Paid", "PartiallyPaid"]
+    }
 })
 .sort({ createdAt: -1 })
 .limit(100)
